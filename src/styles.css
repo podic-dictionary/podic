@@ -152,33 +152,47 @@ body::after {
 
 /* 卡片基调：细边框 + 双层柔和阴影；hover 轻浮起 */
 .podic-card {
-  border: 1px solid rgb(198 205 192 / 0.7);
+  border: 1px solid rgb(198 205 192 / 0.72);
   box-shadow:
     0 1px 2px rgb(28 33 29 / 0.04),
-    0 12px 32px -20px rgb(28 33 29 / 0.16);
+    0 10px 28px -18px rgb(28 33 29 / 0.14);
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s;
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s;
 }
 .podic-card:hover {
-  transform: translateY(-2px);
-  border-color: rgb(176 186 168 / 0.9);
+  transform: translateY(-1px);
+  border-color: rgb(176 186 168 / 0.92);
   box-shadow:
-    0 1px 2px rgb(28 33 29 / 0.05),
-    0 18px 44px -20px rgb(28 33 29 / 0.22);
+    0 2px 4px rgb(28 33 29 / 0.05),
+    0 16px 38px -18px rgb(28 33 29 / 0.2);
 }
 .dark .podic-card {
-  border-color: rgb(52 62 55 / 0.8);
+  border-color: rgb(52 62 55 / 0.85);
   box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.3),
-    0 12px 32px -18px rgb(0 0 0 / 0.5);
+    0 1px 2px rgb(0 0 0 / 0.32),
+    0 10px 28px -16px rgb(0 0 0 / 0.52);
 }
 .dark .podic-card:hover {
   border-color: rgb(74 86 77);
   box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.35),
-    0 18px 44px -18px rgb(0 0 0 / 0.6);
+    0 2px 4px rgb(0 0 0 / 0.38),
+    0 16px 38px -16px rgb(0 0 0 / 0.62);
+}
+
+/* 静置卡片（词条/表单/阅读列表等不需要位移跳动的容器） */
+.podic-surface {
+  border: 1px solid rgb(198 205 192 / 0.72);
+  box-shadow:
+    0 1px 2px rgb(28 33 29 / 0.03),
+    0 8px 24px -18px rgb(28 33 29 / 0.12);
+}
+.dark .podic-surface {
+  border-color: rgb(52 62 55 / 0.82);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.28),
+    0 8px 24px -16px rgb(0 0 0 / 0.45);
 }
 
 /* 印章：header 品牌、空态落款。盖印微倾，hover 回正 */
@@ -190,22 +204,25 @@ body::after {
   cursor: pointer;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0.375rem;
+  border-radius: 0.45rem;
   background: linear-gradient(145deg, #d0502a, #9e2f13);
   color: #fdf3ef;
   font-family: var(--font-dict);
-  font-size: 1.375rem;
+  font-size: 1.325rem;
   font-weight: 600;
   line-height: 1;
   box-shadow:
-    0 2px 6px rgb(158 47 19 / 0.35),
-    inset 0 0 0 1.5px rgb(253 243 239 / 0.28);
+    0 2px 8px rgb(158 47 19 / 0.34),
+    inset 0 0 0 1.5px rgb(253 243 239 / 0.3);
   transform: rotate(-3deg);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s;
   user-select: none;
 }
 .seal:hover {
-  transform: rotate(0deg) scale(1.04);
+  transform: rotate(0deg) scale(1.05);
+  box-shadow:
+    0 4px 12px rgb(158 47 19 / 0.42),
+    inset 0 0 0 1.5px rgb(253 243 239 / 0.42);
 }
 
 /* 竖排落款：查词空态（CJK 词典的记忆点）。
@@ -216,11 +233,11 @@ body::after {
   align-items: center;
   gap: 0.8em;
   font-family: var(--font-dict);
-  color: rgb(109 118 107 / 0.45);
+  color: rgb(109 118 107 / 0.5);
   user-select: none;
 }
 .dark .motto-col {
-  color: rgb(153 162 148 / 0.4);
+  color: rgb(153 162 148 / 0.45);
 }
 
 /* 结果卡入场：错峰淡入上移（查询返回时逐张浮现） */
@@ -235,7 +252,7 @@ body::after {
   }
 }
 .podic-enter {
-  animation: podic-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: podic-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .podic-enter {
@@ -250,7 +267,8 @@ body::after {
 /* 眉批小标题：铅印式字距 */
 .eyebrow {
   font-size: 0.6875rem;
-  letter-spacing: 0.22em;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
@@ -295,18 +313,18 @@ html.hand-left .action-row {
   justify-content: flex-start;
 }
 
-/* 设置搜索定位后的呼吸高亮：emerald 描边脉冲 3 次（约 2s），
-   暗色用亮一档的 emerald-400 */
+/* 设置搜索定位后的呼吸高亮：朱砂色描边脉冲 3 次（约 2s），
+   暗色用亮一档的朱砂色 */
 @keyframes search-breathe {
   0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
-  50% { box-shadow: inset 0 0 0 2px rgb(16 185 129 / 0.55); }
+  50% { box-shadow: inset 0 0 0 2px rgb(191 58 24 / 0.55); }
 }
 .dark .search-flash {
   animation-name: search-breathe-dark;
 }
 @keyframes search-breathe-dark {
   0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
-  50% { box-shadow: inset 0 0 0 2px rgb(52 211 153 / 0.6); }
+  50% { box-shadow: inset 0 0 0 2px rgb(221 111 69 / 0.65); }
 }
 .search-flash {
   border-radius: 1rem;

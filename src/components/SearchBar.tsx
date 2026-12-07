@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { suggest } from "../api";
 import { getHistory, type HistoryItem } from "../history";
 import type { Lang, SuggestItem } from "../types";
-import { XIcon } from "./icons";
+import { ClockIcon, SearchIcon, XIcon } from "./icons";
 import { useSettings } from "../SettingsContext";
 
 
@@ -101,39 +101,44 @@ export default function SearchBar({
 
   return (
     <div ref={boxRef} className="relative">
-      <input
-        ref={inputRef}
-        value={query}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          // 输入法组合中的回车是「上屏」不是「搜索」：组合期间 React 不回写
-          // state，query 还是旧值，此时 setState 会与 IME 待提交文本打架，
-          // 上屏后内容翻倍（bonjourbonjour）。Safari 上屏后的首键只有
-          // keyCode=229 可辨，两个条件都要查
-          if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) go(query);
-        }}
-        onFocus={() => {
-          setHistory(getHistory());
-          setOpen(true);
-        }}
-        placeholder="查一个词…"
-        className="font-dict w-full border-0 border-b-2 border-zinc-300 bg-transparent py-2.5 pl-1 pr-8 text-2xl tracking-tight outline-none
-                   transition-colors placeholder:text-zinc-300 focus:border-emerald-600
-                   dark:border-zinc-700 dark:placeholder:text-zinc-600 dark:focus:border-emerald-400"
-      />
-      {query && (
-        <button
-          onClick={clear}
-          title="清空"
-          className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 text-zinc-300 transition-colors hover:text-zinc-500 dark:text-zinc-600 dark:hover:text-zinc-400"
-        >
-          <XIcon size={16} />
-        </button>
-      )}
+      <div className="podic-surface relative flex items-center rounded-2xl bg-white/90 transition-all duration-200 focus-within:border-emerald-500/70 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgb(191_58_24/0.1)] dark:bg-zinc-900/85 dark:focus-within:border-emerald-400/70 dark:focus-within:bg-zinc-900 dark:focus-within:shadow-[0_0_0_4px_rgb(221_111_69/0.14)]">
+        <SearchIcon
+          size={19}
+          className="pointer-events-none ml-4 shrink-0 text-zinc-400 dark:text-zinc-500"
+        />
+        <input
+          ref={inputRef}
+          value={query}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            // 输入法组合中的回车是「上屏」不是「搜索」：组合期间 React 不回写
+            // state，query 还是旧值，此时 setState 会与 IME 待提交文本打架，
+            // 上屏后内容翻倍（bonjourbonjour）。Safari 上屏后的首键只有
+            // keyCode=229 可辨，两个条件都要查
+            if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) go(query);
+          }}
+          onFocus={() => {
+            setHistory(getHistory());
+            setOpen(true);
+          }}
+          placeholder="查一个词，或输入中文反查…"
+          className="font-dict w-full border-0 bg-transparent py-3.5 pl-3 pr-11 text-xl tracking-tight text-zinc-900 outline-none placeholder:font-sans placeholder:text-base placeholder:text-zinc-400 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+        />
+        {query && (
+          <button
+            onClick={clear}
+            title="清空"
+            aria-label="清空输入"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+          >
+            <XIcon size={15} />
+          </button>
+        )}
+      </div>
       {(histShown.length > 0 || sugShown.length > 0) && (
         <ul
-          className="podic-card absolute z-10 mt-1.5 w-full overflow-hidden rounded-2xl bg-white/95 backdrop-blur-md
-                     divide-y divide-zinc-100 dark:bg-zinc-900/95 dark:divide-zinc-800/70"
+          className="podic-card absolute z-20 mt-2 w-full overflow-hidden rounded-2xl bg-white/95 py-1 backdrop-blur-md
+                     divide-y divide-zinc-100/80 dark:bg-zinc-900/95 dark:divide-zinc-800/70"
           style={{ display: open ? undefined : "none" }}
         >
           {histShown.map((h) => (
@@ -141,16 +146,14 @@ export default function SearchBar({
               <button
                 onClick={() => go(h.headword, h.lang as Lang, true)}
                 title={h.gloss}
-                className="flex w-full items-center gap-2 px-5 py-2.5 text-left transition-colors hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40"
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition-colors hover:bg-emerald-50/75 dark:hover:bg-emerald-950/40"
               >
-                <span aria-hidden className="text-xs text-zinc-300 dark:text-zinc-600">
-                  🕘
-                </span>
-                <span className="font-dict text-zinc-900 dark:text-zinc-100">{h.headword}</span>
-                <span className="rounded border border-zinc-200 px-1 text-xs leading-4 text-zinc-400 dark:border-zinc-700">
+                <ClockIcon size={14} className="shrink-0 text-zinc-300 dark:text-zinc-600" />
+                <span className="font-dict text-base text-zinc-900 dark:text-zinc-100">{h.headword}</span>
+                <span className="rounded-md border border-zinc-200/80 bg-zinc-50 px-1.5 py-0.5 text-[11px] leading-none text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
                   {langName(h.lang)}
                 </span>
-                <span className="ml-auto max-w-[45%] truncate text-sm text-zinc-400">{h.gloss}</span>
+                <span className="ml-auto max-w-[45%] truncate text-xs text-zinc-400 dark:text-zinc-500">{h.gloss}</span>
               </button>
             </li>
           ))}
@@ -159,12 +162,12 @@ export default function SearchBar({
               <button
                 onClick={() => go(it.headword, undefined, true)}
                 title={it.gloss}
-                className="flex w-full items-baseline gap-2 px-5 py-2.5 text-left transition-colors hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40"
+                className="flex w-full items-baseline gap-2.5 px-4 py-2.5 text-left transition-colors hover:bg-emerald-50/75 dark:hover:bg-emerald-950/40"
               >
-                <span className="font-dict text-zinc-900 dark:text-zinc-100">{it.headword}</span>
-                {it.reading && <span className="shrink-0 text-sm text-zinc-400">{it.reading}</span>}
+                <span className="font-dict text-base text-zinc-900 dark:text-zinc-100">{it.headword}</span>
+                {it.reading && <span className="shrink-0 text-xs text-zinc-400">{it.reading}</span>}
                 {it.gloss && (
-                  <span className="ml-auto max-w-[45%] truncate text-sm text-zinc-400">{it.gloss}</span>
+                  <span className="ml-auto max-w-[45%] truncate text-xs text-zinc-400 dark:text-zinc-500">{it.gloss}</span>
                 )}
               </button>
             </li>

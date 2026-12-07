@@ -62,14 +62,17 @@ export default function LanguageSwitcher({
   const rest = languages.filter((l) => !quick.some((q) => q.code === l.code));
 
   const tabCls = (active: boolean) =>
-    `rounded-lg px-4 py-1.5 text-[24px] leading-none md:px-3 md:py-1 md:text-sm transition-colors ${
+    `rounded-lg px-3 py-1.5 text-sm font-medium leading-none transition-all md:px-3 md:py-1.5 ${
       active
-        ? "bg-emerald-600 text-white"
-        : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+        ? "bg-emerald-600 text-white shadow-sm dark:bg-emerald-500 dark:text-zinc-950"
+        : "text-zinc-600 hover:bg-white/80 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
     }`;
 
   return (
-    <div ref={boxRef} className="relative flex items-center gap-1">
+    <div
+      ref={boxRef}
+      className="relative flex items-center gap-0.5 rounded-xl border border-zinc-200/80 bg-zinc-100/75 p-1 dark:border-zinc-800 dark:bg-zinc-900/80"
+    >
       {quick.map((l) => (
         <button
           key={l.code}
@@ -86,10 +89,10 @@ export default function LanguageSwitcher({
           onClick={() => setOpen(!open)}
           title="更多语言"
           aria-expanded={open}
-          className={`rounded-lg px-3 py-1.5 text-[20px] leading-none transition-colors md:py-1 md:text-sm ${
+          className={`rounded-lg px-2.5 py-1.5 text-sm leading-none transition-colors ${
             open
-              ? "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-              : "text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              ? "bg-white text-zinc-800 shadow-sm dark:bg-zinc-800 dark:text-zinc-100"
+              : "text-zinc-400 hover:bg-white/80 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           }`}
         >
           ⋯
@@ -97,7 +100,7 @@ export default function LanguageSwitcher({
       )}
       {open && (
         <div
-          className="podic-card absolute right-0 top-full z-30 mt-2 w-44 overflow-hidden rounded-2xl bg-white/95 py-1 backdrop-blur-md dark:bg-zinc-900/95"
+          className="podic-card absolute right-0 top-full z-30 mt-2 w-44 overflow-hidden rounded-2xl bg-white/95 py-1.5 backdrop-blur-md dark:bg-zinc-900/95"
         >
           {languages.map((l) => (
             <button
@@ -106,10 +109,10 @@ export default function LanguageSwitcher({
                 onChange(l.code);
                 setOpen(false);
               }}
-              className={`flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors ${
+              className={`flex w-full items-center justify-between px-4 py-2 text-left transition-colors ${
                 value === l.code
-                  ? "bg-emerald-50/80 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                  : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                  ? "bg-emerald-50/90 font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  : "text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
               }`}
             >
               <span className="text-sm">{l.name}</span>
