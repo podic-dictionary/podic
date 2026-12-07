@@ -400,42 +400,46 @@ export default function ReadingView({
   // ---- 阅读器 ----
   if (typeof articleId === "number") {
     return (
-      <div ref={rootRef} className="mx-auto max-w-2xl p-4">
+      <div ref={rootRef} className="mx-auto max-w-2xl px-4 py-5">
         {article ? (
           <>
             <div className="flex items-start justify-between gap-3">
-              <h1 className="mb-1 text-lg font-medium leading-snug">{article.title || "未命名"}</h1>
+              <h1 className="font-dict mb-1 text-xl font-semibold leading-snug tracking-tight text-zinc-900 dark:text-zinc-50">
+                {article.title || "未命名"}
+              </h1>
               <button
                 onClick={() => {
                   setEditForm({ title: article.title, content: article.content });
                   setEditErr("");
                   setEditing(true);
                 }}
-                className="shrink-0 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-600 transition-colors hover:border-emerald-300 hover:text-emerald-600 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-emerald-700 dark:hover:text-emerald-400"
+                className="shrink-0 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:border-emerald-300 hover:text-emerald-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-emerald-700 dark:hover:text-emerald-400"
               >
                 编辑
               </button>
             </div>
-            <p className="mb-1 text-xs text-zinc-400">
+            <p className="mb-3 text-xs text-zinc-400 dark:text-zinc-500">
               {langLabel(article.lang)} · {article.token_count} 词 · 点词查词典，划选 AI 解析
             </p>
             {/* 状态图例：底色=没读过的词，金虚线=生词，标「认识」清掉底色 */}
-            <p className="mb-4 text-xs text-zinc-400">
-              <span className="rounded-sm bg-emerald-50/90 px-0.5 underline decoration-emerald-300 decoration-dotted decoration-[1.5px] underline-offset-4 dark:decoration-emerald-700 dark:bg-emerald-950/60">
+            <div className="mb-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-zinc-200/70 bg-white/75 px-3 py-1.5 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+              <span className="rounded-sm bg-emerald-50/90 px-1 underline decoration-emerald-300 decoration-dotted decoration-[1.5px] underline-offset-4 dark:bg-emerald-950/60 dark:decoration-emerald-700">
                 没读过的词
               </span>
-              <span className="ml-3 underline decoration-amber-400 decoration-dotted decoration-2 underline-offset-4 dark:decoration-amber-500">
+              <span className="underline decoration-amber-400 decoration-dotted decoration-2 underline-offset-4 dark:decoration-amber-500">
                 生词
               </span>
-              <span className="ml-3">认识 → 清掉底色</span>
-            </p>
-            <ArticleReader
-              ref={readerRef}
-              article={article}
-              statusesRef={statusesRef}
-              onMark={onMark}
-              aiReady={Boolean(aiChoice.providerId)}
-            />
+              <span>认识 → 清掉底色</span>
+            </div>
+            <div className="podic-surface rounded-2xl bg-white/88 p-5 backdrop-blur-sm dark:bg-zinc-900/80">
+              <ArticleReader
+                ref={readerRef}
+                article={article}
+                statusesRef={statusesRef}
+                onMark={onMark}
+                aiReady={Boolean(aiChoice.providerId)}
+              />
+            </div>
           </>
         ) : (
           <p className="py-10 text-center text-sm text-zinc-400">加载中…</p>
@@ -446,15 +450,18 @@ export default function ReadingView({
 
   // ---- 文章列表 ----
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <div className="action-row flex-wrap">
+    <div className="mx-auto max-w-2xl px-4 py-5">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="font-dict text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">阅读</h1>
+          <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">粘一段外文，逐词点读；缺词让 AI 补进词典</p>
+        </div>
         <button
           onClick={() => setArticleId("new")}
-          className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
         >
           <PlusIcon size={15} /> 粘贴文章
         </button>
-        <span className="wrap-text text-xs text-zinc-400">粘一段外文，逐词点读；缺词让 AI 补进词典</span>
       </div>
 
       {goneNotice && (
@@ -464,23 +471,33 @@ export default function ReadingView({
       )}
       {articles === null && <p className="py-10 text-center text-sm text-zinc-400">加载中…</p>}
       {articles !== null && articles.length === 0 && (
-        <p className="py-10 text-center text-sm text-zinc-400">还没有文章</p>
+        <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white/50 p-10 text-center dark:border-zinc-700 dark:bg-zinc-900/40">
+          <p className="font-dict text-base text-zinc-500 dark:text-zinc-400">还没有文章</p>
+          <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">点右上角「粘贴文章」或抓取网页正文开始精读</p>
+        </div>
       )}
 
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-4 space-y-2.5">
         {(articles ?? []).map((a) => (
           <li key={a.id}>
-            <div className="flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/85 px-4 py-3 backdrop-blur transition-all duration-300 hover:border-emerald-300/70 dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-emerald-700/60">
+            <div className="podic-card flex items-center gap-3 rounded-2xl bg-white/88 px-4 py-3.5 backdrop-blur dark:bg-zinc-900/80">
               <button onClick={() => setArticleId(a.id)} className="min-w-0 flex-1 text-left">
-                <p className="truncate text-sm">{a.title || "未命名"}</p>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  {langLabel(a.lang)} · {a.token_count} 词 · {fmtDate(a.created_at)}
+                <div className="flex items-center gap-2">
+                  <span className="shrink-0 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                    {langLabel(a.lang)}
+                  </span>
+                  <p className="font-dict truncate text-base font-medium text-zinc-900 dark:text-zinc-50">
+                    {a.title || "未命名"}
+                  </p>
+                </div>
+                <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                  {a.token_count} 词 · {fmtDate(a.created_at)}
                 </p>
               </button>
               <button
                 onClick={() => setConfirmDel(a.id)}
                 title="删除文章"
-                className="p-2 text-zinc-300 transition-colors hover:text-red-500 dark:text-zinc-600"
+                className="rounded-xl p-2 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-950/60 dark:hover:text-red-400"
               >
                 <TrashIcon size={15} />
               </button>

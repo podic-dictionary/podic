@@ -521,43 +521,63 @@ export default function App() {
       {/* 上部：Sidebar + 内容列（内容列高度 = 视口 - 底部导航，滚动区不含 nav） */}
       <div className="flex min-h-0 flex-1">
       {/* Sidebar（桌面端） */}
-      <nav className="hidden w-16 flex-col items-center gap-1 border-r border-zinc-200 py-4 md:flex dark:border-zinc-800">
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            onClick={() => guardView(v.id)}
-            className={`flex w-14 flex-col items-center gap-0.5 rounded-lg px-1 py-2 text-xs transition-colors ${
-              view === v.id
-                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-            }`}
-          >
-            <v.icon size={22} className="mx-auto" />
-            <span>{v.label}</span>
-          </button>
-        ))}
+      <nav className="hidden w-[76px] flex-col items-center gap-1.5 border-r border-zinc-200/75 bg-white/60 py-4 backdrop-blur-md md:flex dark:border-zinc-800/80 dark:bg-zinc-950/60">
+        {VIEWS.map((v) => {
+          const active = view === v.id;
+          return (
+            <button
+              key={v.id}
+              onClick={() => guardView(v.id)}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex w-14 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[11px] font-medium transition-all ${
+                active
+                  ? "bg-emerald-50 text-emerald-700 shadow-xs ring-1 ring-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60"
+                  : "text-zinc-500 hover:bg-zinc-100/80 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+              }`}
+            >
+              {active && (
+                <span
+                  aria-hidden
+                  className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-emerald-600 dark:bg-emerald-400"
+                />
+              )}
+              <v.icon size={20} className="mx-auto" />
+              <span>{v.label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar: logo + language switcher（右手时选项靠右） */}
         {/* header 整体按手性镜像：右手=装饰在左、控件在右（拇指位）；左手相反 */}
         <header
-          className={`sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between border-b border-zinc-200/70 bg-white/60 px-4 backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-950/60 ${
+          className={`sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between border-b border-zinc-200/75 bg-white/65 px-4 backdrop-blur-md dark:border-zinc-800/75 dark:bg-zinc-950/65 ${
             hand === "left" ? "flex-row-reverse" : ""
           }`}
         >
           {/* 印章 / 语言切换 / 返回 是独立子元素，justify-between 才能把控件推到拇指侧 */}
-          <button className="seal" aria-label="每日一句" title="每日一句" onClick={openDaily}>典</button>
+          <div className={`flex items-center gap-2.5 ${hand === "left" ? "flex-row-reverse" : ""}`}>
+            <button className="seal" aria-label="每日一句" title="每日一句" onClick={openDaily}>典</button>
+            <div className="hidden select-none sm:block">
+              <span className="font-dict block text-[15px] font-semibold leading-none tracking-tight text-zinc-900 dark:text-zinc-100">
+                Podic
+              </span>
+              <span className="mt-0.5 block text-[10px] tracking-widest text-zinc-400 dark:text-zinc-500">
+                点印见每日一句
+              </span>
+            </div>
+          </div>
           {view !== "reading" && (
             <LanguageSwitcher value={lang} onChange={switchLangToSearch} languages={languages} />
           )}
           {view === "reading" && articleId !== null && (
             <button
               onClick={() => setArticleId(null)}
-              className="flex items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40"
+              className="flex items-center gap-1 rounded-xl border border-zinc-300/90 bg-white/90 px-3 py-1.5 text-sm font-medium text-zinc-700 shadow-xs transition-colors hover:border-emerald-300 hover:bg-emerald-50/60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40"
             >
               <ChevronLeftIcon size={15} className="text-emerald-600 dark:text-emerald-400" />
-              返回
+              返回列表
             </button>
           )}
         </header>
@@ -609,24 +629,31 @@ export default function App() {
       </div>
 
       {/* Bottom nav（手机端，文档流内：内容区高度天然扣除导航，滚动到头即见底） */}
-      <nav className="flex shrink-0 border-t border-zinc-200/70 bg-white/80 backdrop-blur-md md:hidden dark:border-zinc-800/70 dark:bg-zinc-950/80">
-        {navViews.map((v) => (
-          <button
-            key={v.id}
-            onClick={() => guardView(v.id)}
-            className={`relative flex flex-1 flex-col items-center gap-1 py-2 leading-none transition-colors ${
-              view === v.id
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
-            }`}
-          >
-            {view === v.id && (
-              <span className="absolute top-0 h-[2px] w-9 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden />
-            )}
-            <v.icon size={24} className="mx-auto" />
-            <span className="whitespace-nowrap">{v.label}</span>
-          </button>
-        ))}
+      <nav className="flex shrink-0 border-t border-zinc-200/75 bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden dark:border-zinc-800/80 dark:bg-zinc-950/85">
+        {navViews.map((v) => {
+          const active = view === v.id;
+          return (
+            <button
+              key={v.id}
+              onClick={() => guardView(v.id)}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 leading-none transition-colors ${
+                active
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+              }`}
+            >
+              <span
+                className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                  active ? "bg-emerald-100/90 dark:bg-emerald-950/70" : ""
+                }`}
+              >
+                <v.icon size={20} className="mx-auto" />
+              </span>
+              <span className="whitespace-nowrap text-[11px] font-medium">{v.label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       {/* 浏览器场景：查词栈底再按返回的退出确认 */}
