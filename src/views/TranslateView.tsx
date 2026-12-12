@@ -4,7 +4,7 @@ import { langDisplayName } from "../langNames";
 import { useAiStream } from "../hooks/useAiStream";
 import ModelPicker from "../components/ModelPicker";
 import Markdown from "../components/Markdown";
-import { XIcon } from "../components/icons";
+import { ArrowLeftRightIcon, CopyIcon, XIcon } from "../components/icons";
 import { copyText } from "../components/clipboard";
 
 
@@ -57,6 +57,13 @@ export default function TranslateView() {
     return () => window.removeEventListener("podic:translate", onExternal);
   }, []);
 
+  const swapLangs = () => {
+    if (from === "auto") return;
+    const prevFrom = from;
+    setFrom(to);
+    setTo(prevFrom);
+  };
+
   const go = (override?: string) => {
     if (running) {
       cancel();
@@ -72,36 +79,68 @@ export default function TranslateView() {
   };
 
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col p-4">
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <select
-          value={from}
-          onChange={(e) => setFrom(e.target.value)}
-          className="min-w-28 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-center text-sm dark:border-zinc-700 dark:bg-zinc-900"
-        >
-          {langs.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.label}
-            </option>
-          ))}
-        </select>
-        <span className="text-zinc-400">→</span>
-        <select
-          value={to}
-          onChange={(e) => setTo(e.target.value)}
-          className="min-w-28 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-center text-sm dark:border-zinc-700 dark:bg-zinc-900"
-        >
-          {langs.filter((l) => l.id !== "auto").map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.label}
-            </option>
-          ))}
-        </select>
+    <div className="mx-auto flex h-full max-w-4xl flex-col px-4 py-5">
+      {/* 统一语言切换胶囊栏 */}
+      <div className="flex justify-center">
+        <div className="podic-surface inline-flex items-center gap-1 rounded-2xl bg-white/85 p-1.5 backdrop-blur dark:bg-zinc-900/85">
+          <select
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            aria-label="源语言"
+            className="min-w-28 rounded-xl bg-transparent px-3 py-1.5 text-center text-sm font-medium text-zinc-800 outline-none transition-colors hover:bg-zinc-100/80 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            {langs.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={swapLangs}
+            disabled={from === "auto"}
+            title={from === "auto" ? "自动识别时不可互换" : "互换源语言与目标语言"}
+            aria-label="互换语言"
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-zinc-500 transition-all hover:bg-emerald-50 hover:text-emerald-600 disabled:cursor-not-allowed disabled:opacity-35 dark:text-zinc-400 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-400"
+          >
+            <ArrowLeftRightIcon size={15} />
+          </button>
+          <select
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            aria-label="目标语言"
+            className="min-w-28 rounded-xl bg-transparent px-3 py-1.5 text-center text-sm font-medium text-zinc-800 outline-none transition-colors hover:bg-zinc-100/80 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            {langs.filter((l) => l.id !== "auto").map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {/* 输入/译文：手机固定高度让按钮留在首屏，桌面铺满 */}
-      <div className="mt-3 grid grid-rows-2 gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:grid-rows-1">
-        <div className="relative h-36 w-full lg:h-full">
+      {/* 输入/译文：手机固定高度让按钮留在首屏，桌面双栏铺满 */}
+      <div className="mt-4 grid grid-rows-2 gap-3.5 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:grid-rows-1">
+        <div className="podic-surface flex h-44 w-full flex-col rounded-2xl bg-white/88 backdrop-blur transition-all duration-200 focus-within:border-emerald-500/70 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgb(191_58_24/0.1)] lg:h-full dark:bg-zinc-900/80 dark:focus-within:border-emerald-400/70 dark:focus-within:bg-zinc-900 dark:focus-within:shadow-[0_0_0_4px_rgb(221_111_69/0.14)]">
+          <div className="flex h-10 shrink-0 items-center justify-between border-b border-zinc-100/90 px-4 dark:border-zinc-800/80">
+            <span className="eyebrow text-zinc-400 dark:text-zinc-500">{langLabel(from)}</span>
+            <div className="flex items-center gap-2">
+              {input.length > 0 && (
+                <span className="text-[11px] tabular-nums text-zinc-400">{input.length} 字</span>
+              )}
+              {input && (
+                <button
+                  onClick={() => { setInput(""); inputRef.current?.focus(); }}
+                  title="清空"
+                  aria-label="清空输入"
+                  className="rounded-lg p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                >
+                  <XIcon size={14} />
+                </button>
+              )}
+            </div>
+          </div>
           <textarea
             ref={inputRef}
             value={input}
@@ -112,22 +151,16 @@ export default function TranslateView() {
                 && !e.nativeEvent.isComposing && e.keyCode !== 229) go();
             }}
             placeholder="输入要翻译的文本…（Ctrl+Enter 翻译）"
-            className="h-full w-full resize-none rounded-2xl border border-zinc-200/80 bg-white/80 p-4 pr-12 text-[15px] outline-none backdrop-blur transition-all duration-300 focus:border-emerald-400/70 focus:bg-white focus:shadow-[0_0_0_4px_rgb(16_185_129/0.08)] dark:border-zinc-700/70 dark:bg-zinc-900/70 dark:focus:bg-zinc-900 dark:focus:shadow-[0_0_0_4px_rgb(16_185_129/0.1)]"
+            className="min-h-0 w-full flex-1 resize-none bg-transparent p-4 text-[15px] leading-relaxed text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500"
           />
-          {input && (
-            <button
-              onClick={() => { setInput(""); inputRef.current?.focus(); }}
-              title="清空"
-              aria-label="清空输入"
-              className="absolute right-2 top-2 rounded-lg p-1.5 text-zinc-300 transition-colors hover:bg-zinc-100/80 hover:text-zinc-500 dark:text-zinc-600 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-400"
-            >
-              <XIcon size={16} />
-            </button>
-          )}
         </div>
-        <div className="flex h-36 w-full flex-col rounded-2xl border border-zinc-200/80 bg-white/80 backdrop-blur lg:h-full dark:border-zinc-700/70 dark:bg-zinc-900/70">
-          {/* 工具行：复制按钮固定在顶部，不遮正文、不随滚动走 */}
-          <div className="flex h-8 shrink-0 items-center justify-end px-3">
+
+        <div className="podic-surface flex h-44 w-full flex-col rounded-2xl bg-zinc-50/75 backdrop-blur lg:h-full dark:bg-zinc-900/65">
+          {/* 工具行：语言标签 + 复制按钮固定在顶部，不遮正文、不随滚动走 */}
+          <div className="flex h-10 shrink-0 items-center justify-between border-b border-zinc-200/60 px-4 dark:border-zinc-800/80">
+            <span className="eyebrow text-emerald-700/80 dark:text-emerald-400/80">
+              {langLabel(to)} · 译文
+            </span>
             {text && !running && (
               <button
                 onClick={async () => {
@@ -137,29 +170,38 @@ export default function TranslateView() {
                     copyTimer.current = window.setTimeout(() => setCopied(false), 1500);
                   }
                 }}
-                className="rounded-lg border border-zinc-200/80 bg-white/90 px-2.5 py-1 text-xs text-zinc-500 backdrop-blur hover:text-emerald-600 dark:border-zinc-700/70 dark:bg-zinc-900/90 dark:text-zinc-400 dark:hover:text-emerald-400"
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  copied
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    : "border-zinc-200/80 bg-white/90 text-zinc-500 hover:border-emerald-300 hover:text-emerald-600 dark:border-zinc-700/70 dark:bg-zinc-900/90 dark:text-zinc-400 dark:hover:border-emerald-700 dark:hover:text-emerald-400"
+                }`}
               >
+                <CopyIcon size={12} />
                 {copied ? "已复制 ✓" : "复制"}
               </button>
             )}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-            {error && <p className="text-sm text-red-500">{error}</p>}
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            {error && (
+              <p className="rounded-xl border border-red-200 bg-red-50/70 px-3 py-2 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400">
+                {error}
+              </p>
+            )}
             {text ? (
               <Markdown text={text} />
             ) : (
-              !running && <p className="text-sm text-zinc-400">译文将显示在这里</p>
+              !running && <p className="text-sm text-zinc-400 dark:text-zinc-500">译文将显示在这里</p>
             )}
           </div>
         </div>
       </div>
 
       {/* 动作行：输入框下方、贴手性侧 */}
-      <div className="action-row mt-3">
+      <div className="action-row mt-4">
         <button
           onClick={() => go()}
           disabled={!provider || (!input.trim() && !running)}
-          className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm text-white hover:bg-emerald-700 disabled:opacity-50"
+          className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
         >
           {running ? "停止" : "翻译"}
         </button>
@@ -168,7 +210,12 @@ export default function TranslateView() {
           model={aiChoice.model}
           onChange={setAiChoice}
         />
-        {running && <span className="text-xs text-zinc-400">翻译中…</span>}
+        {running && (
+          <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+            <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            翻译中…
+          </span>
+        )}
       </div>
     </div>
   );

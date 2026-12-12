@@ -131,6 +131,22 @@ export const GripIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const ClockIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Svg>
+);
+
+export const ArrowLeftRightIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m17 3 4 4-4 4" />
+    <path d="M3 7h18" />
+    <path d="m7 21-4-4 4-4" />
+    <path d="M21 17H3" />
+  </Svg>
+);
+
 /// 加载指示：CSS 圆环旋转（按钮内联用，currentColor 跟随文字色）
 export function SpinnerIcon({ className = "" }: { className?: string }) {
   return (

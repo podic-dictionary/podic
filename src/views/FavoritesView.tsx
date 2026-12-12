@@ -4,6 +4,7 @@ import { useSettings } from "../SettingsContext";
 import { langDisplayName } from "../langNames";
 import PracticePanel from "../components/practice/PracticePanel";
 import VocabularyTestPanel from "../components/practice/VocabularyTestPanel";
+import { SearchIcon, TrashIcon } from "../components/icons";
 import { MASTERY_LABELS } from "../lib/practice";
 
 export type FavoritesSub = "practice" | "vocab-test" | null;
@@ -63,6 +64,7 @@ export default function FavoritesView({
   const masteryCounts = [1, 2, 3, 4].map(
     (m) => items.filter((f) => f.mastery === m && (langFilter === "all" || f.lang === langFilter)).length,
   );
+  const masteryTotal = masteryCounts.reduce((a, b) => a + b, 0);
   const shown = items.filter(
     (f) =>
       (langFilter === "all" || f.lang === langFilter) &&
@@ -81,19 +83,31 @@ export default function FavoritesView({
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
+  const masteryBarColors = [
+    "bg-amber-300 dark:bg-amber-600/80",
+    "bg-amber-500 dark:bg-amber-500",
+    "bg-emerald-400 dark:bg-emerald-500",
+    "bg-emerald-600 dark:bg-emerald-400",
+  ];
+
   return (
-    <div className="mx-auto max-w-2xl p-4">
+    <div className="mx-auto max-w-2xl px-4 py-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-medium">生词本</h1>
+        <div>
+          <h1 className="font-dict text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">生词本</h1>
+          {items.length > 0 && (
+            <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">共收藏 {items.length} 个词条</p>
+          )}
+        </div>
         <div ref={quizBoxRef} className="relative">
           <button
             onClick={() => setQuizOpen((v) => !v)}
-            className="rounded-xl border border-zinc-300 bg-white px-3.5 py-1.5 text-sm text-zinc-600 transition-colors hover:border-emerald-300 hover:text-emerald-600 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-emerald-700 dark:hover:text-emerald-400"
+            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
           >
-            测验
+            测验 ▾
           </button>
           {quizOpen && (
-            <div className="absolute right-0 top-full z-10 mt-1 w-36 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+            <div className="podic-card absolute right-0 top-full z-10 mt-2 w-40 overflow-hidden rounded-2xl bg-white/95 py-1 backdrop-blur-md dark:bg-zinc-900/95">
               <button
                 onClick={() => { setQuizOpen(false); setSub("practice"); }}
                 disabled={items.length === 0}
@@ -113,33 +127,63 @@ export default function FavoritesView({
       </div>
 
       {items.length > 0 && (
-        <div className="mt-3 space-y-2">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="过滤生词…"
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-emerald-400 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-emerald-600"
-          />
-          {langs.length > 1 && (
-            <div className="flex gap-1.5">
-              {["all", ...langs].map((l) => (
-                <button
-                  key={l}
-                  onClick={() => setLangFilter(l)}
-                  className={`rounded-full px-3 py-1 text-xs transition-colors ${
-                    langFilter === l
-                      ? "bg-emerald-600 text-white dark:bg-emerald-500"
-                      : "border border-zinc-200 text-zinc-500 hover:border-emerald-300 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-emerald-700 dark:hover:text-emerald-400"
-                  }`}
-                >
-                  {l === "all" ? "全部" : (langName(l))}
-                </button>
-              ))}
+        <div className="podic-surface mt-4 space-y-3 rounded-2xl bg-white/85 p-3.5 backdrop-blur dark:bg-zinc-900/80">
+          {/* 熟练度分布微条 */}
+          {masteryTotal > 0 && (
+            <div className="space-y-1.5">
+              <div className="flex h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                {masteryCounts.map((c, idx) =>
+                  c > 0 ? (
+                    <div
+                      key={idx}
+                      style={{ width: `${(c / masteryTotal) * 100}%` }}
+                      title={`${MASTERY_LABELS[idx + 1]}：${c}`}
+                      className={`${masteryBarColors[idx]} transition-all duration-300`}
+                    />
+                  ) : null,
+                )}
+              </div>
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-zinc-400 dark:text-zinc-500">
+                {[1, 2, 3, 4].map((m, idx) => (
+                  <span key={m} className="inline-flex items-center gap-1">
+                    <span className={`inline-block h-1.5 w-1.5 rounded-full ${masteryBarColors[idx]}`} />
+                    {MASTERY_LABELS[m]} {masteryCounts[idx]}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
-          {/* 熟练度筛选：左 caption 右下拉（验收反馈：原生 select 样式不受控、「生」字看不懂） */}
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm text-zinc-500 dark:text-zinc-400">熟练度</span>
+
+          <div className="relative flex items-center">
+            <SearchIcon size={15} className="pointer-events-none absolute left-3 text-zinc-400" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="过滤生词…"
+              className="w-full rounded-xl border border-zinc-200/80 bg-zinc-50/70 py-2 pl-9 pr-3 text-sm outline-none transition-colors focus:border-emerald-400 focus:bg-white dark:border-zinc-700/80 dark:bg-zinc-950/60 dark:focus:border-emerald-600 dark:focus:bg-zinc-950"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {langs.length > 1 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {["all", ...langs].map((l) => (
+                  <button
+                    key={l}
+                    onClick={() => setLangFilter(l)}
+                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                      langFilter === l
+                        ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950"
+                        : "border border-zinc-200/80 bg-white/80 text-zinc-500 hover:border-emerald-300 hover:text-emerald-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-emerald-700 dark:hover:text-emerald-400"
+                    }`}
+                  >
+                    {l === "all" ? "全部" : langName(l)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span className="text-xs text-zinc-400 dark:text-zinc-500">按熟练度筛选</span>
+            )}
             <MasteryDropdown value={masteryFilter} counts={masteryCounts} onChange={setMasteryFilter} />
           </div>
         </div>
@@ -147,52 +191,54 @@ export default function FavoritesView({
 
       {error && <p className="mt-3 text-sm text-red-500 dark:text-red-400">{error}</p>}
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 space-y-2.5">
         {items.length === 0 && (
-          <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-400 dark:border-zinc-700">
+          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white/50 p-8 text-center text-sm text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900/40">
             还没有收藏。查词时点 ★ 收藏生词。
           </p>
         )}
         {items.length > 0 && shown.length === 0 && (
-          <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-400 dark:border-zinc-700">
+          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white/50 p-8 text-center text-sm text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900/40">
             没有匹配的生词
           </p>
         )}
         {shown.map((f) => (
           <div
             key={f.id}
-            className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900"
+            className="podic-card flex items-center justify-between gap-3 rounded-2xl bg-white/88 px-4 py-3.5 backdrop-blur dark:bg-zinc-900/80"
           >
             <button
               onClick={() => onOpenWord(f.headword, f.lang)}
               className="min-w-0 flex-1 text-left"
               title="去查词"
             >
-              <div>
-              <p className="font-medium">
-                <span className="mr-2 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                   {langName(f.lang)}
                 </span>
-                {f.headword}
+                <span className="font-dict text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                  {f.headword}
+                </span>
                 <span
                   title={`熟练度：${MASTERY_LABELS[f.mastery]}`}
-                  className={`ml-2 rounded px-1.5 py-0.5 text-xs ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                     f.mastery >= 3
-                      ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400"
-                      : "bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-400"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
+                      : "bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300"
                   }`}
                 >
                   {MASTERY_LABELS[f.mastery]}
                 </span>
-              </p>
-              <p className="mt-0.5 text-xs text-zinc-400">收藏于 {f.created_at.slice(0, 10)}</p>
               </div>
+              <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">收藏于 {f.created_at.slice(0, 10)}</p>
             </button>
             <button
               onClick={() => onRemove(f.id)}
-              className="shrink-0 rounded-lg px-3 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-950"
+              title="从生词本移除"
+              aria-label={`移除 ${f.headword}`}
+              className="shrink-0 rounded-xl p-2 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-950/60 dark:hover:text-red-400"
             >
-              移除
+              <TrashIcon size={16} />
             </button>
           </div>
         ))}

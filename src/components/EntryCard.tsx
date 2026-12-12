@@ -18,25 +18,27 @@ import { entrySummary } from "./entrySummary";
 
 function Ipa({ ipa }: { ipa: Entry["ipa"] }) {
   if (!ipa) return null;
+  const pill =
+    "inline-flex items-center rounded-full bg-emerald-50/85 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/50";
   if (typeof ipa === "string") {
-    return ipa ? <span className="text-emerald-700 dark:text-emerald-400">/{ipa}/</span> : null;
+    return ipa ? <span className={pill}>/{ipa}/</span> : null;
   }
   return (
-    <>
-      {ipa.uk && <span className="text-emerald-700 dark:text-emerald-400">英 /{ipa.uk}/</span>}
-      {ipa.us && <span className="text-emerald-700 dark:text-emerald-400">美 /{ipa.us}/</span>}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      {ipa.uk && <span className={pill}>英 /{ipa.uk}/</span>}
+      {ipa.us && <span className={pill}>美 /{ipa.us}/</span>}
+    </span>
   );
 }
 
 function Chips({ tags }: { tags: string[] }) {
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap gap-1.5">
       {tags.map((t) => (
         <span
           key={t}
           title={`收录于「${TAG_LABELS[t] ?? t}」考试词表`}
-          className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+          className="rounded-md border border-zinc-200/80 bg-zinc-50/90 px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-400"
         >
           {TAG_LABELS[t] ?? t}
         </span>
@@ -49,15 +51,15 @@ function Senses({ entry }: { entry: Entry }) {
   const senses = entry.senses ?? [];
   if (senses.length === 0) return <p className="text-sm text-zinc-400">暂无释义</p>;
   return (
-    <ol className="space-y-2">
+    <ol className="space-y-2.5">
       {senses.map((s, i) => (
-        <li key={i} className="flex gap-2.5 text-[15px] leading-relaxed">
-          <span className="font-dict mt-0.5 min-w-5 text-right text-xs italic leading-6 text-emerald-600/80 dark:text-emerald-400/70">
+        <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
+          <span className="font-dict mt-0.5 min-w-5 text-right text-xs font-semibold italic leading-6 text-emerald-600/85 dark:text-emerald-400/80">
             {i + 1}.
           </span>
-          <div className="min-w-0">
-            <span className="text-zinc-800 dark:text-zinc-200">{s.zh ?? s.fr ?? "—"}</span>
-            {s.en && <span className="ml-2 text-sm text-zinc-400">{s.en}</span>}
+          <div className="min-w-0 flex-1">
+            <span className="text-zinc-800 dark:text-zinc-100">{s.zh ?? s.fr ?? "—"}</span>
+            {s.en && <span className="ml-2 text-sm text-zinc-400 dark:text-zinc-500">{s.en}</span>}
           </div>
         </li>
       ))}
@@ -164,18 +166,18 @@ function Examples({ entry, auto }: { entry: Entry; auto: boolean }) {
   );
   if (aiShown?.length) {
     return (
-      <section className="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-        <h3 className="eyebrow text-zinc-400">
+      <section className="mt-5 rounded-xl border border-violet-200/70 bg-violet-50/35 p-3.5 dark:border-violet-900/60 dark:bg-violet-950/20">
+        <h3 className="eyebrow text-zinc-400 dark:text-zinc-500">
           例句{aiBadge}
         </h3>
-        <ul className="mt-2.5 space-y-2.5 border-l border-violet-200/70 pl-3.5 dark:border-violet-800/60">
+        <ul className="mt-2.5 space-y-2.5 border-l-2 border-violet-300/70 pl-3.5 dark:border-violet-700/60">
           {aiShown.map((s, i) => (
             <li key={i}>
-              <p className="font-dict text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-200">
+              <p className="font-dict text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">
                 {s.text}
                 <SpeakButton text={s.text} lang={entry.lang} />
               </p>
-              {s.zh && <p className="mt-0.5 text-sm text-zinc-400">{s.zh}</p>}
+              {s.zh && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{s.zh}</p>}
             </li>
           ))}
         </ul>
@@ -186,12 +188,12 @@ function Examples({ entry, auto }: { entry: Entry; auto: boolean }) {
   if (empty) {
     if (providers.length === 0) return null;
     return (
-      <section className="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+      <section className="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
         <h3 className="eyebrow text-zinc-400">例句</h3>
         <button
           onClick={generate}
           disabled={aiState === "running"}
-          className="mt-2 flex items-center gap-1.5 rounded-lg border border-dashed border-violet-300/80 px-3 py-2 text-xs text-violet-600 transition-colors hover:border-violet-400 hover:bg-violet-50/50 disabled:opacity-60 dark:border-violet-800 dark:text-violet-400 dark:hover:bg-violet-950/30"
+          className="mt-2 flex items-center gap-1.5 rounded-xl border border-dashed border-violet-300/80 bg-violet-50/30 px-3.5 py-2 text-xs font-medium text-violet-600 transition-colors hover:border-violet-400 hover:bg-violet-50/70 disabled:opacity-60 dark:border-violet-800 dark:bg-violet-950/20 dark:text-violet-400 dark:hover:bg-violet-950/40"
         >
           <span aria-hidden>✦</span>
           {aiState === "running" ? "AI 正在写例句…" : aiState === "error" ? "生成失败，点此重试" : "词典暂无例句，用 AI 生成"}
@@ -201,16 +203,16 @@ function Examples({ entry, auto }: { entry: Entry; auto: boolean }) {
   }
   if (!sentences?.length) return null;
   return (
-    <section className="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-      <h3 className="eyebrow text-zinc-400">例句</h3>
-      <ul className="mt-2.5 space-y-2.5 border-l border-emerald-200/70 pl-3.5 dark:border-emerald-800/60">
+    <section className="mt-5 rounded-xl border border-zinc-200/65 bg-zinc-50/75 p-3.5 dark:border-zinc-800/80 dark:bg-zinc-950/45">
+      <h3 className="eyebrow text-zinc-400 dark:text-zinc-500">例句</h3>
+      <ul className="mt-2.5 space-y-2.5 border-l-2 border-emerald-300/75 pl-3.5 dark:border-emerald-700/65">
         {sentences.map((s) => (
           <li key={s.id}>
-            <p className="font-dict text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-200">
+            <p className="font-dict text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-100">
               {s.text}
               <SpeakButton text={s.text} lang={entry.lang} />
             </p>
-            {s.translation?.[0] && <p className="mt-0.5 text-sm text-zinc-400">{s.translation[0]}</p>}
+            {s.translation?.[0] && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{s.translation[0]}</p>}
           </li>
         ))}
       </ul>
@@ -240,59 +242,77 @@ export default function EntryCard({ entry, autoExamples = true }: { entry: Entry
   };
 
   return (
-    <article className="border-b border-zinc-200 pb-7">
+    <article className="podic-surface rounded-2xl bg-white/88 p-5 backdrop-blur-sm sm:p-6 dark:bg-zinc-900/80">
       {/* 头部：词 + 读音 + 词性 + 收藏 */}
-      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="font-dict text-[30px] leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
-          {entry.headword}
-        </h2>
-        {entry.reading && <span className="text-zinc-500">{entry.reading}</span>}
-        <Ipa ipa={entry.ipa} />
-        <SpeakButton text={entry.headword} lang={entry.lang} />
-        {entry.pos?.map((p) => (
-          <span key={p} className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
-            {POS_LABELS[p] ?? p}
-          </span>
-        ))}
-        {entry.gender && (
-          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700 dark:bg-amber-950 dark:text-amber-400">
-            {GENDER_LABELS[entry.gender] ?? entry.gender}
-          </span>
-        )}
-        {rule && (
-          <span className="rounded bg-violet-50 px-1.5 py-0.5 text-xs text-violet-700 dark:bg-violet-950 dark:text-violet-400">
-            {/* 日语读音命中：假名是词的读法不是变形，不写「形式」；促音容错才是变形语义 */}
-            {entry.rule === "reading" ? "读音匹配" : `「${entry.headword}」${rule}形式`}
-          </span>
-        )}
-        {entry.extra?.collins ? (
-          <span className="text-xs text-amber-500">{"★".repeat(entry.extra.collins)}</span>
-        ) : null}
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5">
+            <h2 className="font-dict text-[30px] font-semibold leading-tight tracking-tight text-zinc-900 sm:text-[32px] dark:text-zinc-50">
+              {entry.headword}
+            </h2>
+            {entry.reading && (
+              <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{entry.reading}</span>
+            )}
+            <SpeakButton text={entry.headword} lang={entry.lang} />
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <Ipa ipa={entry.ipa} />
+            {entry.pos?.map((p) => (
+              <span
+                key={p}
+                className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300"
+              >
+                {POS_LABELS[p] ?? p}
+              </span>
+            ))}
+            {entry.gender && (
+              <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+                {GENDER_LABELS[entry.gender] ?? entry.gender}
+              </span>
+            )}
+            {rule && (
+              <span className="rounded-md bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">
+                {/* 日语读音命中：假名是词的读法不是变形，不写「形式」；促音容错才是变形语义 */}
+                {entry.rule === "reading" ? "读音匹配" : `「${entry.headword}」${rule}形式`}
+              </span>
+            )}
+            {entry.extra?.collins ? (
+              <span className="ml-0.5 text-xs tracking-wider text-amber-500 dark:text-amber-400" title={`柯林斯 ${entry.extra.collins} 星高频词`}>
+                {"★".repeat(entry.extra.collins)}
+              </span>
+            ) : null}
+          </div>
+        </div>
         <button
           onClick={toggleFav}
-          title="收藏到生词本"
-          className={`ml-auto p-2 -m-2 text-lg leading-none transition-colors ${favId !== null ? "text-amber-400" : "text-zinc-300 hover:text-amber-400"}`}
+          title={favId !== null ? "取消收藏" : "收藏到生词本"}
+          aria-pressed={favId !== null}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-base leading-none transition-all ${
+            favId !== null
+              ? "border-amber-300/80 bg-amber-50 text-amber-500 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/50 dark:text-amber-400"
+              : "border-zinc-200/80 bg-zinc-50/70 text-zinc-400 hover:border-amber-300 hover:bg-amber-50/60 hover:text-amber-500 dark:border-zinc-700/80 dark:bg-zinc-800/60 dark:text-zinc-500 dark:hover:border-amber-700 dark:hover:text-amber-400"
+          }`}
         >
           ★
         </button>
       </header>
 
       {/* 释义 */}
-      <div className="mt-4">
+      <div className="mt-4 border-t border-zinc-100 pt-4 dark:border-zinc-800/80">
         <Senses entry={entry} />
       </div>
 
       {/* 标签 */}
-      {(chips.length > 0 || entry.extra?.refined) && (
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      {(chips.length > 0 || entry.extra?.refined || entry.extra?.source === "ai") && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5">
           {chips.length > 0 && <Chips tags={chips} />}
           {entry.extra?.refined && (
-            <span className="text-xs text-violet-600 dark:text-violet-400">
+            <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-600 dark:bg-violet-950/60 dark:text-violet-300">
               ✦ AI 精修
             </span>
           )}
           {entry.extra?.source === "ai" && (
-            <span className="text-xs text-violet-600 dark:text-violet-400">
+            <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-600 dark:bg-violet-950/60 dark:text-violet-300">
               ✦ AI 词典
             </span>
           )}

@@ -113,9 +113,12 @@ export default function AiPanel({ entry }: { entry: Entry }) {
     return (
       <button
         onClick={() => setOpenPanel(true)}
-        className="mt-4 flex w-full items-center gap-2 rounded-xl border border-dashed border-violet-300/80 px-3 py-2.5 text-left text-xs text-violet-600 transition-colors hover:border-violet-400 hover:bg-violet-50/50 dark:border-violet-800 dark:text-violet-400 dark:hover:bg-violet-950/30"
+        className="mt-4 flex w-full items-center justify-between rounded-xl border border-dashed border-violet-300/80 bg-violet-50/35 px-3.5 py-2.5 text-left text-xs font-medium text-violet-700 transition-all hover:border-violet-400 hover:bg-violet-50/80 dark:border-violet-800/80 dark:bg-violet-950/20 dark:text-violet-300 dark:hover:border-violet-700 dark:hover:bg-violet-950/40"
       >
-        <span aria-hidden>✦</span> AI 讲解 · 例句 · 兜底
+        <span className="flex items-center gap-2">
+          <span aria-hidden>✦</span> AI 深度讲解 · 生成例句 · 补全释义
+        </span>
+        <span aria-hidden className="text-violet-400 dark:text-violet-500">展开 ›</span>
       </button>
     );
   }
@@ -178,32 +181,38 @@ export default function AiPanel({ entry }: { entry: Entry }) {
   };
 
   return (
-    <section className="mt-4 rounded-xl border border-violet-200 bg-violet-50/40 p-3 dark:border-violet-900 dark:bg-violet-950/20">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex gap-1">
+    <section className="mt-4 rounded-xl border border-violet-200/80 bg-violet-50/45 p-3.5 dark:border-violet-900/70 dark:bg-violet-950/25">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1 rounded-lg bg-white/75 p-0.5 ring-1 ring-violet-200/60 dark:bg-zinc-900/75 dark:ring-violet-900/60">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => switchTab(t.id)}
               title={t.hint}
               aria-pressed={tab === t.id}
-              className={`rounded-lg px-2.5 py-2 text-xs transition-colors ${
+              className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-all ${
                 tab === t.id
-                  ? "bg-violet-600 text-white"
-                  : "text-violet-600 hover:bg-violet-100 dark:text-violet-400 dark:hover:bg-violet-950"
+                  ? "bg-violet-600 text-white shadow-xs dark:bg-violet-500"
+                  : "text-violet-700 hover:bg-violet-100/70 dark:text-violet-300 dark:hover:bg-violet-950/70"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
+        <button
+          onClick={() => setOpenPanel(false)}
+          className="rounded-lg px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-white/70 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+        >
+          收起
+        </button>
       </div>
 
       <input
         value={extra}
         onChange={(e) => setExtra(e.target.value)}
         placeholder={`补充要求（可选，默认针对「${entry.headword}」）`}
-        className="mt-2 w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-violet-400 dark:border-zinc-700 dark:bg-zinc-900"
+        className="mt-2.5 w-full rounded-xl border border-violet-200/70 bg-white/90 px-3 py-2 text-sm outline-none transition-colors focus:border-violet-400 dark:border-zinc-700 dark:bg-zinc-900/90 dark:focus:border-violet-500"
       />
 
       <div className="action-row mt-2 flex-wrap">

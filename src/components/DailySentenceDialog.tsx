@@ -182,12 +182,15 @@ export default function DailySentenceDialog({ lang, onClose, onOpenWord }: {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="每日一句" onClick={onClose}>
       <div
-        className="w-full max-w-md rounded-2xl border border-zinc-200/80 bg-zinc-50 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950"
+        className="podic-surface w-full max-w-md overflow-hidden rounded-2xl bg-zinc-50/95 shadow-2xl backdrop-blur-md dark:bg-zinc-950/95"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 头部 */}
-        <div className="flex h-12 items-center justify-between border-b border-zinc-200/70 px-4 dark:border-zinc-800/70">
-          <span className="text-sm font-medium">每日一句</span>
+        <div className="flex h-12 items-center justify-between border-b border-zinc-200/75 bg-white/60 px-4 dark:border-zinc-800/75 dark:bg-zinc-900/50">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden />
+            <span className="font-dict text-sm font-semibold text-zinc-900 dark:text-zinc-100">每日一句</span>
+          </div>
           <button
             onClick={onClose}
             aria-label="关闭"

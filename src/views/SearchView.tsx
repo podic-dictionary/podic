@@ -135,7 +135,7 @@ export default function SearchView({ lang, onLangChange, focusSeq }: {
   const firstReading = results?.findIndex((e) => e.matched_by === "reading") ?? -1;
 
   return (
-    <div className="mx-auto max-w-2xl p-4">
+    <div className="mx-auto max-w-2xl px-4 py-5 sm:py-6">
       <SearchBar
         langs={lang}
         focusSeq={focusSeq}
@@ -149,10 +149,10 @@ export default function SearchView({ lang, onLangChange, focusSeq }: {
         }}
       />
 
-      <div className="mt-6 space-y-7">
+      <div className="mt-6 space-y-5">
         {/* 空态落款：竖排「拾字为舟」+ 小印 */}
         {results === null && !query.trim() && !loading && !error && (
-          <div className="podic-enter flex justify-center pt-16">
+          <div className="podic-enter flex flex-col items-center pt-14">
             <div className="motto-col text-2xl">
               <span>拾</span>
               <span>字</span>
@@ -160,16 +160,35 @@ export default function SearchView({ lang, onLangChange, focusSeq }: {
               <span>舟</span>
               <span
                 className="seal mt-4"
-                style={{ width: "1.75rem", height: "1.75rem", fontSize: "1rem", borderRadius: "0.3rem" }}
+                style={{ width: "1.75rem", height: "1.75rem", fontSize: "1rem", borderRadius: "0.35rem" }}
                 aria-hidden
               >
                 典
               </span>
             </div>
+            <p className="mt-8 text-xs tracking-wide text-zinc-400 dark:text-zinc-500">
+              支持精确查询、屈折还原与中文反查
+            </p>
           </div>
         )}
-        {loading && <p className="text-sm text-zinc-400">查询中…</p>}
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {loading && (
+          <div className="podic-surface animate-pulse space-y-3 rounded-2xl bg-white/75 p-5 dark:bg-zinc-900/70">
+            <div className="h-7 w-40 rounded-lg bg-zinc-200/80 dark:bg-zinc-800" />
+            <div className="flex gap-2">
+              <div className="h-5 w-20 rounded-full bg-zinc-200/70 dark:bg-zinc-800/80" />
+              <div className="h-5 w-12 rounded-md bg-zinc-200/60 dark:bg-zinc-800/70" />
+            </div>
+            <div className="space-y-2 pt-2">
+              <div className="h-4 w-full rounded bg-zinc-200/60 dark:bg-zinc-800/70" />
+              <div className="h-4 w-3/4 rounded bg-zinc-200/50 dark:bg-zinc-800/60" />
+            </div>
+          </div>
+        )}
+        {error && (
+          <p className="rounded-xl border border-red-200/80 bg-red-50/70 px-4 py-3 text-sm text-red-600 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-400">
+            {error}
+          </p>
+        )}
         {results !== null && results.length === 0 && !loading && (
           <FallbackCard
             query={query}

@@ -82,12 +82,12 @@ function Row({ label, hint, onClick }: { label: string; hint?: string; onClick: 
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-center justify-between rounded-2xl border border-zinc-200/80 bg-white/85 px-4 py-3.5 text-left backdrop-blur transition-all duration-300 hover:border-emerald-300/70 hover:shadow-[0_10px_28px_-18px_rgb(5_150_105/0.35)] dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-emerald-700/60"
+      className="podic-card flex w-full items-center justify-between rounded-2xl bg-white/88 px-4 py-3.5 text-left backdrop-blur transition-all duration-200 hover:border-emerald-300/80 dark:bg-zinc-900/80 dark:hover:border-emerald-700/60"
     >
-      <span className="text-sm">{label}</span>
-      <span className="flex items-center gap-1 text-xs text-zinc-400">
+      <span className="text-sm font-medium text-zinc-800 dark:text-zinc-100">{label}</span>
+      <span className="flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-500">
         {hint}
-        <span aria-hidden>›</span>
+        <span aria-hidden className="text-sm text-zinc-300 dark:text-zinc-600">›</span>
       </span>
     </button>
   );
@@ -1167,40 +1167,42 @@ export default function SettingsView({
 
   // ---- 主页面 ----
   return (
-    <div className="mx-auto max-w-2xl p-4">
-      <h1 className="text-lg font-medium">设置</h1>
+    <div className="mx-auto max-w-2xl px-4 py-5">
+      <h1 className="font-dict text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">设置</h1>
       <div className="mt-3">
         <SettingsSearch setSub={setSub} />
       </div>
 
-      {/* 外观 */}
-      <section className="mt-4 space-y-4 podic-card rounded-2xl bg-white/85 p-4 dark:bg-zinc-900/80">
+      {/* 外观与交互 */}
+      <p className="eyebrow mt-5 px-1 text-zinc-400 dark:text-zinc-500">外观与交互</p>
+      <section className="podic-surface mt-2 space-y-4 rounded-2xl bg-white/88 p-4 backdrop-blur dark:bg-zinc-900/80">
         <div id="set-theme">
-          <h2 className="text-sm font-medium text-zinc-500">色彩模式</h2>
+          <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">色彩模式</h2>
           <div className="mt-2">
             <Seg value={theme} options={THEME_OPTS} onChange={setTheme} />
           </div>
         </div>
         <div id="set-font">
-          <h2 className="text-sm font-medium text-zinc-500">页面字体大小</h2>
+          <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">页面字体大小</h2>
           <div className="mt-2">
             <Seg value={fontScale} options={FONT_OPTS} onChange={setFontScale} />
           </div>
         </div>
         <div id="set-hand">
-          <h2 className="text-sm font-medium text-zinc-500">操作手性</h2>
-          <p className="mt-0.5 text-xs text-zinc-400">按钮与高频入口靠哪一侧（「查词」tab 始终居中，其余按手性左右分布）</p>
+          <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">操作手性</h2>
+          <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">按钮与高频入口靠哪一侧（「查词」tab 始终居中，其余按手性左右分布）</p>
           <div className="mt-2">
             <Seg value={hand} options={HAND_OPTS} onChange={setHand} />
           </div>
         </div>
       </section>
 
-      {/* AI 补全 */}
-      <section className="mt-4 podic-card rounded-2xl bg-white/85 p-4 dark:bg-zinc-900/80" id="set-auto">
+      {/* 智能辅助 */}
+      <p className="eyebrow mt-5 px-1 text-zinc-400 dark:text-zinc-500">智能辅助</p>
+      <section className="podic-surface mt-2 rounded-2xl bg-white/88 p-4 backdrop-blur dark:bg-zinc-900/80" id="set-auto">
         <div>
-          <h2 className="text-sm font-medium text-zinc-500">词典未命中时 AI 补全</h2>
-          <p className="mt-0.5 text-xs text-zinc-400">
+          <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">词典未命中时 AI 补全</h2>
+          <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
             自动：查不到的词立即调 AI 生成释义并存入 AI 词典；手动：结果页出现「AI 补全」按钮，点了才请求
           </p>
           <div className="mt-2">
@@ -1215,15 +1217,19 @@ export default function SettingsView({
           </div>
         </div>
       </section>
-
-      {/* AI / 词典包 / 更新源 / 关于入口 */}
-      <section className="mt-4 space-y-2">
+      <section className="mt-2.5 space-y-2">
         <Row
           label="AI Provider"
           hint={providers.length > 0 ? `${providers.length} 个` : "未配置"}
           onClick={() => setSub("ai")}
         />
         <Row label="AI 词典" hint="阅读补录的词条" onClick={() => setSub("userdict")} />
+        <Row label="AI 提示词" hint="查看 · 修改 · 还原各任务提示词" onClick={() => setSub("prompts")} />
+      </section>
+
+      {/* 词库、语音与关于 */}
+      <p className="eyebrow mt-5 px-1 text-zinc-400 dark:text-zinc-500">词库与系统</p>
+      <section className="mt-2 space-y-2">
         <Row
           label="语言"
           hint={`${languages.find((l) => l.code === curLang)?.name ?? curLang} · 添加任意语言`}
@@ -1231,7 +1237,6 @@ export default function SettingsView({
         />
         <Row label="词典包管理" hint="导入 · 更新 · 卸载" onClick={() => setSub("packs")} />
         <Row label="语音引擎" hint="离线发音模型 · 下载 · 试听" onClick={() => setSub("tts")} />
-        <Row label="AI 提示词" hint="查看 · 修改 · 还原各任务提示词" onClick={() => setSub("prompts")} />
         <Row label="创建词典包" hint="LLM 批量生成 · 打包 · 导入教程" onClick={() => openExternal(PACK_GUID_URL)} />
         <Row label="关于 / 数据来源" onClick={() => setSub("about")} />
       </section>
