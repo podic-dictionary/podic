@@ -240,14 +240,27 @@ def main():
     forms_path = work / "forms.jsonl"
     forms_iter = common.read_jsonl(forms_path) if forms_path.exists() else iter([])
     seen_form: set[tuple[str, int, str | None]] = set()  # 三元组去重（同音词保留：entry_id 在键里）
+    unmatched_headwords = 0
     for f in forms_iter:
-        if f["form_norm"] == f["entry_norm"]:
-            continue
-        for eid in norm_to_id.get(f["entry_norm"]) or []:
+        # entry_headword 是词元身份（Lexique 法语），只按保变音的词头关联。
+        # entry_norm 是其他生产方的检索 norm，保留原语义；两个键不能互相回退。
+        if (head := f.get("entry_headword")) is not None:
+            if f["form_norm"] == common.norm(head, args.lang):
+                continue
+            ids = head_to_id.get(head.casefold()) or []
+            if not ids:
+                unmatched_headwords += 1
+        else:
+            if f["form_norm"] == f["entry_norm"]:
+                continue
+            ids = norm_to_id.get(f["entry_norm"]) or []
+        for eid in ids:
             key = (f["form_norm"], eid, f.get("rule"))
             if key not in seen_form:
                 seen_form.add(key)
                 form_batch.append(key)
+    if unmatched_headwords:
+        common.log(f"[warn] {unmatched_headwords} 条变形未找到对应词头，未按 norm 回退")
     db.executemany("INSERT OR IGNORE INTO form(form_norm, entry_id, rule) VALUES (?,?,?)", form_batch)
     # 能力标记：reading-approx 存在 = 该包已把真实读音与促音容错分开（App 端按此提权）
     if seen_form and any(r == "reading-approx" for (_, _, r) in seen_form):
