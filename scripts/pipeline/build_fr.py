@@ -4,6 +4,8 @@ Lexique383.tsv 关键列（35 列中）:
   ortho(正字法) phon(音位转写) lemme(原形) cgram(词性) genre(性) nombre(数)
   freqlemfilms2/freqlemlivres(词频) islem(是否原形行) infover(动词变位信息)
 
+forms.jsonl 用 entry_headword 保留原始词元；旧版中间文件需重跑本脚本后再打包。
+
 音位 -> IPA 映射：Lexique 用自造符号，映射表见 PHON2IPA；构建结束打印未映射字符集，非空即失败。
 """
 
@@ -131,8 +133,9 @@ def main():
 
     nf = 0
     with open(out_forms, "w", encoding="utf-8") as f:
-        for (o_norm, lem_norm), rule in forms.items():
-            f.write(json.dumps({"form_norm": o_norm, "entry_norm": lem_norm, "rule": rule},
+        for (o_norm, lemma), rule in forms.items():
+            # 词元身份保留变音符，不能当成去变音后的检索 norm。
+            f.write(json.dumps({"form_norm": o_norm, "entry_headword": lemma, "rule": rule},
                                ensure_ascii=False) + "\n")
             nf += 1
 
