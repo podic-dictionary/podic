@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import {
   attributions, deleteUserDict, fetchCatalog, listPacks, listUserDict, saveSettings, testProvider,
 } from "../api";
@@ -13,15 +13,31 @@ import { DndContext, PointerSensor, closestCenter, useSensor, useSensors } from 
 import type { DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import PacksView from "./PacksView";
-import PromptsView from "./PromptsView";
-import TtsView from "./TtsView";
+// 二级页按需加载：设置首页不进入这三页时不必下载（2145 行 + @dnd-kit 依赖）
+const PacksView = lazy(() => import("./PacksView"));
+const PromptsView = lazy(() => import("./PromptsView"));
+const TtsView = lazy(() => import("./TtsView"));
 import SettingsSearch from "../components/SettingsSearch";
 import { LANG_PRESETS } from "../components/LanguageSwitcher";
 import { setSettingsDirty } from "../lib/dirtyStore";
 import { searchPresets, type ProviderPreset } from "../providerPresets";
 import { openExternal, PACK_GUID_URL } from "../links";
 import { useSettings, type FontScale, type Hand, type ThemeMode } from "../SettingsContext";
+
+/** 二级页懒加载占位：保持卡片外形，避免下载时整页闪白 */
+function SubPageFallback() {
+  return (
+    <div className="mx-auto max-w-2xl p-4">
+      <div className="h-6 w-24 animate-pulse rounded-md bg-zinc-200/70 dark:bg-zinc-700/50" />
+      <div className="mt-4 podic-card rounded-2xl bg-white/85 p-4 dark:bg-zinc-900/80">
+        <div className="space-y-2.5">
+          <div className="h-4 w-2/3 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-700/50" />
+          <div className="h-4 w-1/2 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-700/50" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface ModelRow {
   name: string; // 真实模型名（发请求用）
@@ -1111,12 +1127,20 @@ export default function SettingsView({
 
   // ---- 二级页：语音引擎 ----
   if (sub === "tts") {
-    return <TtsView onBack={() => setSub(null)} />;
+    return (
+      <Suspense fallback={<SubPageFallback />}>
+        <TtsView onBack={() => setSub(null)} />
+      </Suspense>
+    );
   }
 
   // ---- 二级页：AI 提示词 ----
   if (sub === "prompts") {
-    return <PromptsView onBack={() => setSub(null)} />;
+    return (
+      <Suspense fallback={<SubPageFallback />}>
+        <PromptsView onBack={() => setSub(null)} />
+      </Suspense>
+    );
   }
 
   // ---- 二级页：词典 ----
@@ -1125,7 +1149,9 @@ export default function SettingsView({
       <div className="mx-auto max-w-2xl p-4">
         <SubHeader title="词典" onBack={() => setSub(null)} />
         <div className="mt-3">
-          <PacksView />
+          <Suspense fallback={<SubPageFallback />}>
+            <PacksView />
+          </Suspense>
         </div>
       </div>
     );
