@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listFavorites, removeFavorite, type Favorite } from "../api";
 import { useSettings } from "../SettingsContext";
 import { langDisplayName } from "../langNames";
@@ -60,17 +60,27 @@ export default function FavoritesView({
 
   // 变音折叠匹配：éleveur 也能被 "elev" 搜到
   const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const langs = [...new Set(items.map((i) => i.lang))];
-  const masteryCounts = [1, 2, 3, 4].map(
-    (m) => items.filter((f) => f.mastery === m && (langFilter === "all" || f.lang === langFilter)).length,
-  );
+  // 生词本可能上千条：语言列表、各熟练度计数、过滤结果都按输入用一次 memo 算完，
+  // 避免每次输入（或任意一次父级重渲染）反复全量遍历。
+  const langs = useMemo(() => [...new Set(items.map((i) => i.lang))], [items]);
+  const masteryCounts = useMemo(() => {
+    const counts = [0, 0, 0, 0]; // 索引 0..3 对应熟练度 1..4
+    for (const f of items) {
+      if (langFilter !== "all" && f.lang !== langFilter) continue;
+      if (f.mastery >= 1 && f.mastery <= 4) counts[f.mastery - 1] += 1;
+    }
+    return counts;
+  }, [items, langFilter]);
   const masteryTotal = masteryCounts.reduce((a, b) => a + b, 0);
-  const shown = items.filter(
-    (f) =>
-      (langFilter === "all" || f.lang === langFilter) &&
-      (masteryFilter === 0 || f.mastery === masteryFilter) &&
-      (!q.trim() || fold(f.headword).includes(fold(q))),
-  );
+  const shown = useMemo(() => {
+    const needle = q.trim() ? fold(q) : "";
+    return items.filter(
+      (f) =>
+        (langFilter === "all" || f.lang === langFilter) &&
+        (masteryFilter === 0 || f.mastery === masteryFilter) &&
+        (!needle || fold(f.headword).includes(needle)),
+    );
+  }, [items, langFilter, masteryFilter, q]);
 
   // 「测验」下拉：练习生词 + 单词量测试 收在一个入口（验收反馈：别占一排大按钮）
   const [quizOpen, setQuizOpen] = useState(false);

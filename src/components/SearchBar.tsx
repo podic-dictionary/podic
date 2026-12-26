@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { suggest } from "../api";
 import { getHistory, type HistoryItem } from "../history";
 import type { Lang, SuggestItem } from "../types";
@@ -48,11 +48,16 @@ export default function SearchBar({
   }, [focusSeq]);
 
   // 最近查询里前缀匹配当前输入的条目（保留在联想前面）
-  const matchedHistory = (v: string) => {
-    const p = v.trim().toLowerCase();
-    if (!p) return [];
-    return history.filter((h) => h.headword.toLowerCase().startsWith(p) || h.q.toLowerCase().startsWith(p));
-  };
+  const matchedHistory = useCallback(
+    (v: string) => {
+      const p = v.trim().toLowerCase();
+      if (!p) return [];
+      return history.filter(
+        (h) => h.headword.toLowerCase().startsWith(p) || h.q.toLowerCase().startsWith(p),
+      );
+    },
+    [history],
+  );
 
   const onChange = (v: string) => {
     setQuery(v);
@@ -95,9 +100,18 @@ export default function SearchBar({
     inputRef.current?.focus();
   };
 
-  const v = query.trim().toLowerCase();
-  const histShown = v ? matchedHistory(query).slice(0, 3) : history.slice(0, 10);
-  const sugShown = items.filter((it) => !histShown.some((h) => h.headword === it.headword));
+  // 渲染期派生值：每次按键都会重渲染，命中过滤不能反复全量遍历。
+  // histShown 由 history/query 决定；sugShown 再去重并被 histShown 过滤。
+  const histShown = useMemo(() => {
+    const prefix = query.trim().toLowerCase();
+    return prefix ? matchedHistory(query).slice(0, 3) : history.slice(0, 10);
+  }, [query, history, matchedHistory]);
+
+  const sugShown = useMemo(() => {
+    if (!items.length) return items;
+    const seen = new Set(histShown.map((h) => h.headword));
+    return items.filter((it) => !seen.has(it.headword));
+  }, [items, histShown]);
 
   return (
     <div ref={boxRef} className="relative">

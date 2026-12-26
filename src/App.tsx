@@ -54,6 +54,17 @@ export default function App() {
     } catch { /* 静默 */ }
     return "search";
   });
+  // 视图挂载集合：没访问过的 tab 不渲染，冷启动不必付 5 个页面的渲染代价；
+  // 访问过的不再卸载，保留输入、滚动与练习会话等内部状态。
+  // 查词页始终挂载：openWord 在同一 tick 里 switchView 后同步派发 podic:search，
+  // 懒挂载会让监听器还没注册（该事件不能改成延帧，词条详情依赖它立即生效）。
+  const [mountedViews, setMountedViews] = useState<Set<View>>(
+    () => new Set<View>(["search", view]),
+  );
+  useEffect(() => {
+    setMountedViews((prev) => (prev.has(view) ? prev : new Set(prev).add(view)));
+  }, [view]);
+
   // 设置页二级页状态提升：返回键/浏览器返回的导航语义需要感知它
   const [settingsSub, setSettingsSub] = useState<SettingsSub>(null);
   // 生词本子页（练习/单词量测试）：同 settingsSub 进返回栈；会话数据由 FavoritesView 持有
@@ -604,8 +615,15 @@ export default function App() {
           className="min-h-0 flex-1 overscroll-contain overflow-y-auto"
           style={{ zoom: FONT_ZOOM[fontScale] }}
         >
-          {VIEWS.map((v) => (
-            <div key={v.id} className="h-full" style={{ display: view === v.id ? "block" : "none" }}>
+          {VIEWS.map((v) =>
+            // 当前视图总是同步挂载：deeplink（#/translate?text=…）靠下一帧派发事件，
+            // 若等 effect 把 view 写进 mountedViews 再挂载，监听器会晚一拍而丢事件
+            !mountedViews.has(v.id) && view !== v.id ? null : (
+            <div
+              key={v.id}
+              className="h-full"
+              style={{ display: view === v.id ? "block" : "none" }}
+            >
               {v.id === "search" && (
                 <SearchView lang={lang} onLangChange={setLang} focusSeq={searchFocusSeq} />
               )}
@@ -623,7 +641,8 @@ export default function App() {
               )}
               {v.id === "settings" && <SettingsView sub={settingsSub} setSub={setSettingsSub} curLang={lang} />}
             </div>
-          ))}
+            ),
+          )}
         </main>
       </div>
       </div>
